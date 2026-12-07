@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1280px;background:#0b1020;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       color:#e6ecff;padding:56px 64px;display:flex;flex-direction:column;gap:36px}
+  h1{font-size:34px;letter-spacing:.02em}
+  .sub{color:#8b97b8;font-size:16px;margin-top:8px}
+  .flow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
+  .node{flex:1;background:#141b32;border:1px solid #26304d;border-radius:16px;padding:22px 18px;text-align:center}
+  .node .t{font-size:18px;font-weight:600;margin-bottom:8px}
+  .node .d{font-size:13px;color:#8b97b8;line-height:1.6}
+  .arrow{color:#5b8cff;font-size:26px;font-weight:700}
+  .strip{display:flex;gap:16px;margin-top:8px}
+  .chip{background:#101a33;border:1px solid #26304d;border-radius:10px;padding:12px 16px;font-size:13px;color:#b9c4e0}
+  .chip b{color:#3ddc97}
+  .note{font-size:13px;color:#8b97b8;line-height:1.8;border-left:3px solid #5b8cff;padding-left:16px}
+</style>
+</head>
+<body>
+  <div>
+    <h1>CF 隧道节点配置生成器 · 系统架构</h1>
+    <div class="sub">纯前端单页：参数在浏览器内计算，生成 vless:// 与 Clash 配置，不产生任何网络请求</div>
+  </div>
+
+  <div class="flow">
+    <div class="node">
+      <div class="t">浏览器表单</div>
+      <div class="d">域名 / 优选 IP<br>端口 · UUID · WS 路径<br>传输方式 · TLS</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <div class="t">buildLink()</div>
+      <div class="d">URLSearchParams 拼参数<br>encryption · security · type<br>host · path · sni · fp</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <div class="t">buildYaml()</div>
+      <div class="d">Clash / mihomo 片段<br>proxies · ws-opts · headers<br>client-fingerprint</div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="chip"><b>0</b> 外部依赖</div>
+    <div class="chip"><b>11</b> 条自检断言</div>
+    <div class="chip"><b>2</b> 种传输方式（ws / grpc）</div>
+    <div class="chip"><b>0</b> 数据上传</div>
+  </div>
+
+  <div class="note">
+    对应关系：链接里的 <code>security=tls</code> 在 Clash 里是 <code>tls: true</code> + <code>servername</code>；
+    链接里的 <code>host</code> 在 Clash 里要写进 <code>ws-opts.headers.Host</code>。
+    表单只维护一份输入，两个输出由同一组值派生，避免手改时字段错位。
+  </div>
+</body>
+</html>
