@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CF 隧道节点配置生成器</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b32; --line:#26304d; --text:#e6ecff;
+    --muted:#8b97b8; --accent:#5b8cff; --ok:#3ddc97;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:radial-gradient(1200px 600px at 70% -10%,#1b2a55 0%,var(--bg) 55%);color:var(--text);min-height:100vh}
+  header{padding:28px 24px 8px;max-width:1040px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:13px}
+  main{max-width:1040px;margin:0 auto;padding:18px 24px 60px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:860px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);
+       background:#0d1428;color:var(--text);font-size:13px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{margin-top:14px;width:100%;padding:11px;border-radius:9px;border:0;cursor:pointer;
+       background:linear-gradient(135deg,#5b8cff,#7b5bff);color:#fff;font-size:14px;font-weight:600}
+  button:hover{filter:brightness(1.08)}
+  pre{background:#0d1428;border:1px solid var(--line);border-radius:10px;padding:12px;
+      font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all;
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;min-height:120px}
+  .out{display:flex;flex-direction:column;gap:12px}
+  .copy{font-size:12px;color:var(--accent);cursor:pointer;user-select:none;float:right}
+  .hint{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;
+      border:1px solid var(--line);color:var(--muted);margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>CF 隧道节点配置生成器 <span class="badge">纯前端 · 不上传任何数据</span></h1>
+  <div class="sub">填入参数，生成 vless:// 分享链接与 Clash / mihomo 配置。适合 Cloudflare Tunnel + VLESS WebSocket 场景。</div>
+</header>
+<main>
+  <section class="card">
+    <h2>节点参数</h2>
+    <label>域名 / 优选 IP（SNI 与 Host 用同一个域名）</label>
+    <input id="host" value="vless.example.com" spellcheck="false">
+    <div class="row">
+      <div><label>端口</label><input id="port" value="443"></div>
+      <div><label>传输方式</label>
+        <select id="net"><option value="ws">WebSocket（ws）</option><option value="grpc">gRPC</option></select>
+      </div>
+    </div>
+    <label>UUID</label>
+    <input id="uuid" value="c4f34ca3-8524-42f0-890b-594933d72c15" spellcheck="false">
+    <label>WS 路径</label>
+    <input id="path" value="/vless" spellcheck="false">
+    <div class="row">
+      <div><label>TLS</label><select id="tls"><option value="tls">开启（tls）</option><option value="none">关闭（none）</option></select></div>
+      <div><label>节点备注</label><input id="name" value="CF-SG" ></div>
+    </div>
+    <button id="gen">生成配置</button>
+    <div class="hint">优选 IP 用法：把「域名」换成实测延迟最低的 Cloudflare IP，SNI / Host 仍填原域名，证书校验才能通过。</div>
+  </section>
+  <section class="card out">
+    <h2>分享链接 <span class="copy" data-target="link">复制</span></h2>
+    <pre id="link"></pre>
+    <h2>Clash / mihomo <span class="copy" data-target="yaml">复制</span></h2>
+    <pre id="yaml"></pre>
+  </section>
+</main>
+<script>
+function val(id){return document.getElementById(id).value.trim();}
+function buildLink(){
+  const host=val('host'),port=val('port'),uuid=val('uuid'),path=val('path'),net=val('net'),tls=val('tls'),name=val('name');
+  const params=new URLSearchParams({encryption:'none',security:tls,type:net,host:host,path:path,sni:host,fp:'chrome'});
+  return 'vless://'+uuid+'@'+host+':'+port+'?'+params.toString()+'#'+encodeURIComponent(name);
+}
+function buildYaml(){
+  const host=val('host'),port=val('port'),uuid=val('uuid'),path=val('path'),net=val('net'),tls=val('tls'),name=val('name');
+  const lines=[
+    'proxies:',
+    '  - name: "'+name+'"',
+    '    type: vless',
+    '    server: '+host,
+    '    port: '+port,
+    '    uuid: '+uuid,
+    '    network: '+net,
+    '    tls: '+(tls==='tls'),
+    '    udp: true',
+    '    servername: '+host,
+    '    client-fingerprint: chrome'
+  ];
+  if(net==='ws'){ lines.push('    ws-opts:','      path: "'+path+'"','      headers:','        Host: '+host); }
+  else { lines.push('    grpc-opts:','      grpc-service-name: "'+path.replace(/^\//,'')+'"'); }
+  return lines.join('\n');
+}
+function render(){
+  document.getElementById('link').textContent=buildLink();
+  document.getElementById('yaml').textContent=buildYaml();
+}
+document.getElementById('gen').addEventListener('click',render);
+document.querySelectorAll('.copy').forEach(el=>{
+  el.addEventListener('click',async()=>{
+    const t=document.getElementById(el.dataset.target).textContent;
+    try{await navigator.clipboard.writeText(t); el.textContent='已复制'; setTimeout(()=>el.textContent='复制',1200);}catch(e){}
+  });
+});
+render();
+</script>
+</body>
+</html>
