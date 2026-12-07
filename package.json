@@ -4,8 +4,8 @@
   "description": "Cloudflare Tunnel + VLESS WebSocket 节点配置生成器（纯前端单页）",
   "private": true,
   "scripts": {
-    "start": "python3 -m http.server 8080",
-    "dev": "python3 -m http.server 8080",
+    "start": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000",
     "test": "node test.mjs"
   },
   "license": "MIT"

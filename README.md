@@ -29,8 +29,8 @@ Cloudflare 的优选 IP 用法是：**地址换成优选 IP，SNI 和 Host 保�
 无需构建，起一个静态服务器即可：
 
 ```bash
-npm start          # 等价于 python3 -m http.server 8080
-# 打开 http://127.0.0.1:8080
+npm start          # 等价于 python3 -m http.server 8000
+# 打开 http://127.0.0.1:8000
 ```
 
 跑自检：
